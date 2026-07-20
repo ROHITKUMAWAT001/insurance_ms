@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+:root {
+  /* Base */
+  --color-cream: #FBF4E9;
+  --color-cream-soft: #F5EBDA;
+  --color-paper: #FFFDF9;
+
+  /* Primary dark */
+  --color-navy: #16213A;
+  --color-navy-soft: #24334F;
+  --color-ink: #1B2333;
+
+  /* Accents */
+  --color-coral: #F2673C;
+  --color-coral-dark: #D8532B;
+  --color-coral-light: #FDE3D6;
+  --color-gold: #D9A566;
+  --color-gold-light: #F2E2C4;
+
+  /* Neutrals */
+  --color-sand-100: #FAF6EE;
+  --color-sand-200: #F0E6D2;
+  --color-sand-300: #E3D5B8;
+  --color-stone-500: #8B8474;
+  --color-stone-700: #5B5647;
+
+  /* Semantic */
+  --color-success: #2F9E63;
+  --color-success-bg: #E1F3E8;
+  --color-warning: #D19A2C;
+  --color-warning-bg: #FBF0DA;
+  --color-danger: #D14D3E;
+  --color-danger-bg: #FBE6E2;
+  --color-info: #3A6EA5;
+  --color-info-bg: #E4EDF7;
+
+  --background: var(--color-cream);
+  --foreground: var(--color-ink);
+}
+
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-cream: var(--color-cream);
+  --color-cream-soft: var(--color-cream-soft);
+  --color-paper: var(--color-paper);
+
+  --color-navy: var(--color-navy);
+  --color-navy-soft: var(--color-navy-soft);
+  --color-ink: var(--color-ink);
+
+  --color-coral: var(--color-coral);
+  --color-coral-dark: var(--color-coral-dark);
+  --color-coral-light: var(--color-coral-light);
+  --color-gold: var(--color-gold);
+  --color-gold-light: var(--color-gold-light);
+
+  --color-sand-100: var(--color-sand-100);
+  --color-sand-200: var(--color-sand-200);
+  --color-sand-300: var(--color-sand-300);
+  --color-stone-500: var(--color-stone-500);
+  --color-stone-700: var(--color-stone-700);
+
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-danger: var(--color-danger);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-info: var(--color-info);
+  --color-info-bg: var(--color-info-bg);
+
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-jakarta);
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-fraunces), Georgia, serif;
+}
+
+::selection {
+  background: var(--color-coral-light);
+  color: var(--color-coral-dark);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-sand-100);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-sand-300);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-stone-500);
+}
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--color-sand-200) 0%, var(--color-sand-100) 50%, var(--color-sand-200) 100%);
+  background-size: 800px 100%;
+  animation: shimmer 1.6s linear infinite;
+}
