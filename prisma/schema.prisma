@@ -1,0 +1,150 @@
+// Insurance Management Platform - Prisma Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  password      String
+  role          String     @default("CUSTOMER")
+  phone         String?
+  dob           DateTime?
+  address       String?
+  avatarUrl     String?
+  resetPasswordToken  String?
+  resetPasswordExpires DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // If role == CUSTOMER, these relate to them as the customer
+  policiesAsCustomer   Policy[]     @relation("CustomerPolicies")
+  documents            Document[]   @relation("CustomerDocuments")
+
+  // If role == AGENT, policies they created / claims they reviewed
+  policiesAsAgent      Policy[]     @relation("AgentPolicies")
+  claimsReviewed       Claim[]      @relation("ReviewedClaims")
+
+  notifications        Notification[]
+  auditLogs            AuditLog[]
+}
+
+model Policy {
+  id             String        @id @default(cuid())
+  policyNumber   String        @unique
+  policyType     String
+  title          String
+  description    String?
+  premiumAmount  Float
+  coverageAmount Float
+  startDate      DateTime
+  endDate        DateTime
+  status         String        @default("PENDING")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  customer       User          @relation("CustomerPolicies", fields: [customerId], references: [id])
+  customerId     String
+
+  agent          User?         @relation("AgentPolicies", fields: [agentId], references: [id])
+  agentId        String?
+
+  claims         Claim[]
+  payments       Payment[]
+  documents      Document[]
+}
+
+model Claim {
+  id             String       @id @default(cuid())
+  claimNumber    String       @unique
+  claimAmount    Float
+  reason         String
+  description    String?
+  status         String       @default("PENDING")
+  submissionDate DateTime     @default(now())
+  resolvedDate   DateTime?
+  remarks        String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  policy         Policy       @relation(fields: [policyId], references: [id])
+  policyId       String
+
+  reviewedBy     User?        @relation("ReviewedClaims", fields: [reviewedById], references: [id])
+  reviewedById   String?
+
+  documents      Document[]
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  amount        Float
+  paymentDate   DateTime      @default(now())
+  dueDate       DateTime
+  paymentStatus String        @default("DUE")
+  method        String?
+  transactionId String?
+  createdAt     DateTime      @default(now())
+
+  policy        Policy        @relation(fields: [policyId], references: [id])
+  policyId      String
+}
+
+model Document {
+  id          String    @id @default(cuid())
+  fileName    String
+  fileType    String
+  filePath    String
+  fileSize    Int?
+  category    String?
+  uploadedAt  DateTime  @default(now())
+
+  customer    User      @relation("CustomerDocuments", fields: [customerId], references: [id])
+  customerId  String
+
+  policy      Policy?   @relation(fields: [policyId], references: [id])
+  policyId    String?
+
+  claim       Claim?    @relation(fields: [claimId], references: [id])
+  claimId     String?
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  type      String   @default("info")
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    String?
+}
