@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
+import { storeFile } from "@/lib/storage";
 
 export async function GET() {
   const session = await getSession();
@@ -41,12 +40,7 @@ export async function POST(req: NextRequest) {
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
 
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(uploadsDir, { recursive: true });
-
-  const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-  const filePath = path.join(uploadsDir, safeName);
-  await writeFile(filePath, buffer);
+  const filePath = await storeFile(buffer, file.name);
 
   const document = await prisma.document.create({
     data: {
@@ -54,7 +48,7 @@ export async function POST(req: NextRequest) {
       policyId,
       fileName: file.name,
       fileType: file.type || "application/octet-stream",
-      filePath: `/uploads/${safeName}`,
+      filePath,
       fileSize: buffer.length,
       category,
     },

@@ -42,5 +42,8 @@ next-env.d.ts
 
 /src/generated/prisma
 
+# local upload fallback (dev only)
+/public/uploads/
+
 make-commits.ps1
 .env
