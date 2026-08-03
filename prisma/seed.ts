@@ -6,13 +6,13 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Seeding database...");
 
-  // Clear existing data
-  await prisma.notification.deleteMany();
-  await prisma.document.deleteMany();
-  await prisma.payment.deleteMany();
-  await prisma.claim.deleteMany();
-  await prisma.policy.deleteMany();
-  await prisma.user.deleteMany();
+  const existing = await prisma.user.findUnique({
+    where: { email: "admin@coverly.demo" },
+  });
+  if (existing) {
+    console.log("Database already seeded — skipping (idempotent seed).");
+    return;
+  }
 
   const password = await bcrypt.hash("password123", 10);
 
