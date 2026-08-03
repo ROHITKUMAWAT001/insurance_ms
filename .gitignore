@@ -36,14 +36,15 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local upload fallback (dev only)
+/public/uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
 /src/generated/prisma
 
-# local upload fallback (dev only)
-/public/uploads/
-
+# tooling / secrets (never tracked)
 make-commits.ps1
 .env
