@@ -72,7 +72,8 @@ Coverly is a comprehensive insurance management platform featuring **three role-
 | **Language** | TypeScript | 5.x | Type-safe development throughout |
 | **Styling** | Tailwind CSS | v4 | Utility-first CSS with custom design system |
 | **ORM** | Prisma | 6.x | Type-safe database access & migrations |
-| **Database** | SQLite | 3.x | Zero-config file-based DB (swap to PostgreSQL) |
+| **Database** | PostgreSQL | 16 | Managed via Neon (free tier), Prisma migrations |
+| **Storage** | Vercel Blob | — | Production file uploads (local `public/uploads` in dev) |
 | **Auth** | JWT + bcrypt | — | httpOnly cookies, password hashing |
 | **Charts** | Recharts | — | Responsive SVG charts (bar, pie, line) |
 | **Icons** | Lucide React | — | Consistent iconography throughout |
@@ -544,11 +545,50 @@ gantt
 
 ---
 
+## 🚀 Deployment (Vercel + Neon)
+
+The project is fully **deployment-ready**. Live URL: deployed from the `main` branch of this repository.
+
+**Stack:** Vercel (Next.js hosting) · Neon (managed PostgreSQL) · Vercel Blob (file storage)
+
+### 1. Database (Neon)
+1. Sign up at [neon.tech](https://neon.tech) and create a project.
+2. Copy the **pooled** connection string:
+   `postgresql://user:xxxx@ep-xxxx-pooler.region.aws.neon.tech/neondb?sslmode=require`
+
+### 2. Push this repo to GitHub
+```bash
+git add -A
+git commit -m "chore: prepare for production deployment"
+git push origin main
+```
+
+### 3. Import on Vercel
+1. Go to [vercel.com/new](https://vercel.com/new) → **Import** this GitHub repository.
+2. Framework auto-detects as **Next.js**.
+3. Add environment variables:
+
+| Variable | Value |
+|----------|-------|
+| `DATABASE_URL` | your Neon pooled connection string |
+| `JWT_SECRET` | `openssl rand -base64 32` |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Storage → Blob (optional but recommended) |
+
+4. Click **Deploy**. The `vercel-build` script automatically runs
+   `prisma generate → prisma migrate deploy → prisma db seed → next build`,
+   so the schema and demo data are provisioned on first deploy.
+
+### 4. Verify
+Open your deployment URL and log in with the demo accounts above.
+The seed is **idempotent** — re-deploys never wipe data.
+
+---
+
 ## 📝 Notes
 
 - **Payments are simulated** — no real payment gateway is connected
-- **File uploads** are stored locally under `public/uploads`
-- **SQLite** for zero-config dev; swap to PostgreSQL by updating `prisma/schema.prisma` provider and `DATABASE_URL`
+- **File uploads** use **Vercel Blob** in production and fall back to local `public/uploads` in dev
+- **PostgreSQL** via Prisma migrations; `vercel-build` runs migrate + seed automatically
 - Uses **Next.js 16 with App Router** conventions
 
 ---
